@@ -1,20 +1,44 @@
-import { Button } from "@/components/ui/button"
+import {useSignalEffect} from "@preact/signals-react"
+
+import {Layout} from "@/components/layout"
+import {editor, scheduleEditorCanvasDraw} from "@/lib/editor"
+
+function MainCanvas() {
+  useSignalEffect(() => {
+    const snapshot = {
+      text: editor.text.value,
+      quality: editor.quality.value,
+      fontSize: editor.fontSize.value,
+      convexness: editor.convexness.value,
+      color: editor.color.value,
+      typeface: editor.typeface.value,
+      fontWeight: editor.fontWeight.value,
+      typefaceOptions: editor.typefaceOptions.value,
+      aspectRatio: editor.aspectRatio.value,
+      letterGap: editor.letterGap.value,
+      lineGap: editor.lineGap.value,
+    }
+    scheduleEditorCanvasDraw(snapshot)
+  })
+  return (
+    <div className="flex size-full items-center justify-center p-6">
+      {editor.previewUrl.value !== null && (
+        <img
+          src={editor.previewUrl.value}
+          alt="Text preview"
+          className="w-full max-w-5xl rounded-lg border bg-card shadow-sm"
+          style={{aspectRatio: editor.aspectRatio.value}}
+        />
+      )}
+    </div>
+  )
+}
 
 export function App() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <Layout>
+      <MainCanvas />
+    </Layout>
   )
 }
 

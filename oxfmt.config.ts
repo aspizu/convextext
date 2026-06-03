@@ -6,7 +6,7 @@ export default defineConfig({
   bracketSpacing: false,
   sortImports: true,
   sortTailwindcss: {
-    stylesheet: "packages/client/src/styles/global.css",
+    stylesheet: "src/index.css",
     functions: ["cva", "cn"],
   },
   sortPackageJson: true,
