@@ -18,33 +18,11 @@ let renderGeneration = 0
 
 export const EDITOR_CANVAS_WIDTH = 960
 
-const SYSTEM_FONTS = [
-  "Geist",
-  "Arial",
-  "Helvetica",
-  "Inter",
-  "Georgia",
-  "Times New Roman",
-  "Courier New",
-  "Verdana",
-]
+const INSTALLED_FONTS = ["Geist", "Instrument Serif", "Prata"]
 
-function collectFontFamilies(): string[] {
-  const families = new Set<string>()
-  for (const face of document.fonts.values()) {
-    families.add(face.family.replace(/['"]/g, ""))
-  }
-  for (const font of SYSTEM_FONTS) {
-    families.add(font)
-  }
-  return [...families].sort((a, b) => a.localeCompare(b))
-}
-
-const typefaceOptions = signal<string[]>(collectFontFamilies())
-
-document.fonts.ready.then(() => {
-  typefaceOptions.value = collectFontFamilies()
-})
+const typefaceOptions = signal<string[]>(
+  [...INSTALLED_FONTS].sort((a, b) => a.localeCompare(b)),
+)
 
 export const FONT_WEIGHT_OPTIONS = [
   {label: "Thin", value: "100"},
