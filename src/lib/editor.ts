@@ -47,15 +47,15 @@ document.fonts.ready.then(() => {
 })
 
 export const FONT_WEIGHT_OPTIONS = [
-  "100",
-  "200",
-  "300",
-  "400",
-  "500",
-  "600",
-  "700",
-  "800",
-  "900",
+  {label: "Thin", value: "100"},
+  {label: "Extra Light", value: "200"},
+  {label: "Light", value: "300"},
+  {label: "Regular", value: "400"},
+  {label: "Medium", value: "500"},
+  {label: "Semi Bold", value: "600"},
+  {label: "Bold", value: "700"},
+  {label: "Extra Bold", value: "800"},
+  {label: "Black", value: "900"},
 ] as const
 
 type ExportQuality = "low" | "medium" | "high"
@@ -65,11 +65,13 @@ const quality = signal<ExportQuality>("medium")
 const fontSize = signal(DEFAULT_FONT_SIZE)
 const convexness = signal(DEFAULT_CONVEXNESS)
 const color = signal("#E8B830")
-const typeface = signal<string>("Geist")
+const typeface = signal<string>("Instrument Serif")
 const fontWeight = signal<string>("700")
 const aspectRatio = signal(DEFAULT_ASPECT_RATIO)
 const letterGap = signal(0)
 const lineGap = signal(0)
+const strokeWidth = signal(0)
+const strokeColor = signal("#000000")
 const previewUrl = signal<string | null>(null)
 let currentObjectUrl: string | null = null
 
@@ -254,11 +256,14 @@ async function renderConvexText(
   convexnessValue: number,
   letterGapValue: number,
   lineGapValue: number,
+  strokeWidthValue: number,
+  strokeColorValue: string,
   bilinear: boolean,
 ): Promise<Blob> {
   const renderWidth = Math.round(EDITOR_CANVAS_WIDTH * scale)
   const renderHeight = Math.round(renderWidth / getSafeAspectRatio(editor.aspectRatio.value))
   const adjustedFontSize = fontSizeValue * scale
+  const adjustedStrokeWidth = strokeWidthValue * scale
 
   const canvas = new OffscreenCanvas(renderWidth, renderHeight)
   const ctx = canvas.getContext("2d")
@@ -282,15 +287,25 @@ async function renderConvexText(
   )
 
   ctx.clearRect(0, 0, renderWidth, renderHeight)
-  ctx.fillStyle = colorValue
   ctx.font = `${fontWeightValue} ${fs}px ${typefaceValue}`
   ctx.letterSpacing = `${letterGapValue}px`
   ctx.textAlign = "center"
   ctx.textBaseline = "alphabetic"
+  ctx.lineJoin = "round"
+  ctx.lineCap = "round"
 
   const textHeight = lines.length * lineHeight
   const startY = (renderHeight - textHeight) / 2 + fs * 0.78
 
+  if (adjustedStrokeWidth > 0) {
+    ctx.strokeStyle = strokeColorValue
+    ctx.lineWidth = adjustedStrokeWidth
+    for (let i = 0; i < lines.length; i++) {
+      ctx.strokeText(lines[i], renderWidth / 2, startY + i * lineHeight)
+    }
+  }
+
+  ctx.fillStyle = colorValue
   for (let i = 0; i < lines.length; i++) {
     ctx.fillText(lines[i], renderWidth / 2, startY + i * lineHeight)
   }
@@ -320,6 +335,8 @@ export const editor = {
   aspectRatio,
   letterGap,
   lineGap,
+  strokeWidth,
+  strokeColor,
   previewUrl,
 }
 
@@ -347,6 +364,10 @@ export function getEditorLineGapLabel(value: number) {
   return `${Math.round(value)}px`
 }
 
+export function getEditorStrokeWidthLabel(value: number) {
+  return `${Math.round(value)}px`
+}
+
 export async function drawEditorCanvas() {
   const gen = ++renderGeneration
 
@@ -361,6 +382,8 @@ export async function drawEditorCanvas() {
       editor.convexness.value,
       editor.letterGap.value,
       editor.lineGap.value,
+      editor.strokeWidth.value,
+      editor.strokeColor.value,
       false,
     )
 
@@ -403,6 +426,8 @@ export async function exportEditorPng() {
       editor.convexness.value,
       editor.letterGap.value,
       editor.lineGap.value,
+      editor.strokeWidth.value,
+      editor.strokeColor.value,
       true,
     )
     downloadBlob(blob, "convextext.png")
